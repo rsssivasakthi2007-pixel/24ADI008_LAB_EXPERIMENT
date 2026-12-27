@@ -15,6 +15,9 @@ JOIN order_totals ot
 WHERE ot.status = 'DELIVERED'
 GROUP BY r.restaurant_id, r.name
 ORDER BY revenue DESC;
+-- Check:
+-- Number of rows: 12
+-- First row: Biryani Hub | 81 | 39180.00
 
 -- Q2 Loyal customers: 20 or more delivered orders
 SELECT
@@ -30,6 +33,9 @@ WHERE ot.status = 'DELIVERED'
 GROUP BY c.customer_id, c.name
 HAVING COUNT(o.order_id) >= 20
 ORDER BY delivered_orders DESC;
+-- Check:
+-- Number of rows: 6
+-- First row: 62 | Arjun T | 42
 
 -- Q3 Dishes that were never ordered
 
@@ -41,6 +47,9 @@ LEFT JOIN order_items oi
     ON d.dish_id = oi.dish_id
 WHERE oi.dish_id IS NULL
 ORDER BY d.dish_id;
+-- Check:
+-- Number of rows: 2
+-- First row: 42 | Dragon Special Soup
 
 -- Q4 Average order value by customer segment (use a CTE)
 WITH customer_orders AS (
@@ -59,6 +68,9 @@ SELECT
 FROM customer_orders
 GROUP BY segment
 ORDER BY segment;
+-- Check:
+-- Number of rows: 3
+-- First row: Family | 223 | 353.09
 
 -- Q5 Top 2 dishes by quantity sold within each restaurant (RANK window)
 WITH dish_qty AS (
@@ -86,6 +98,9 @@ SELECT restaurant, dish_name, qty_sold
 FROM ranked
 WHERE dish_rank <= 2
 ORDER BY restaurant, dish_rank;
+-- Check:
+-- Number of rows: 25
+-- First row: Anna Mess | Idli | 80
 
 -- Q6 Daily revenue with running total
 
@@ -99,6 +114,9 @@ FROM order_totals
 WHERE status = 'DELIVERED'
 GROUP BY order_ts::date
 ORDER BY day;
+-- Check:
+-- Number of rows: 21
+-- First row: 2026-12-01 | 12490.00 | 12490.00
 
 -- Q7 Day-over-day change in order count (LAG)
 WITH daily_orders AS (
@@ -115,6 +133,9 @@ SELECT
     total_orders - LAG(total_orders) OVER (ORDER BY day) AS order_change
 FROM daily_orders
 ORDER BY day;
+-- Check:
+-- Number of rows: 21
+-- First row: 2026-12-01 | 38 | NULL | NULL
 
 -- Q8 Delivery speed bands per vehicle type
 
@@ -130,6 +151,10 @@ JOIN riders r
 WHERE o.status = 'DELIVERED'
 GROUP BY r.vehicle
 ORDER BY r.vehicle;
+-- Check:
+-- Number of rows: 3
+-- First row: Bicycle | 13 | 129 | 188 | 41.1
+
 -- Q9 Big orders: more than twice the customer's own average order value
 
 SELECT
@@ -149,6 +174,10 @@ AND ot.order_amount > (
       AND ot2.status = 'DELIVERED'
 )
 ORDER BY ot.order_id;
+-- Check:
+-- Number of rows: 331
+-- First row: 1004 | 44 | 330.00
+
 -- Q10 Revenue by city and cuisine with subtotals (ROLLUP)
 
 SELECT
@@ -163,6 +192,9 @@ JOIN order_totals ot
 WHERE ot.status = 'DELIVERED'
 GROUP BY ROLLUP (r.city, r.cuisine)
 ORDER BY r.city NULLS LAST, r.cuisine NULLS LAST;
+-- Check:
+-- Number of rows: 13
+-- First row: Coimbatore | Biryani | 39180.00
 
 -- C1 (challenge) Busiest hour on weekdays and on weekends
 WITH hourly_orders AS (
@@ -192,6 +224,10 @@ SELECT day_type, order_hour, total_orders
 FROM ranked
 WHERE rnk = 1
 ORDER BY day_type;
+-- Check:
+-- Number of rows: 2
+-- First row: Weekday | 20 | 78
+
 -- C2 (challenge) Each rider's share of all delivered orders
 
 SELECT
@@ -209,3 +245,6 @@ JOIN orders o
 WHERE o.status = 'DELIVERED'
 GROUP BY r.rider_id, r.name
 ORDER BY r.rider_id;
+-- Check:
+-- Number of rows: 15
+-- First row: 1 | Kavya P | 58 | 7.0
